@@ -1,0 +1,126 @@
+name: blacklabelcs01
+description: "A new Flutter project."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^3.3.2
+  riverpod_annotation: ^4.0.3
+
+  # Navigation
+  go_router: ^17.4.0
+
+  # Networking
+  dio: ^5.11.1
+  retrofit: ^4.1.0
+
+  # Supabase (auth + realtime)
+  supabase_flutter: ^2.5.0
+
+  # Maps & Location
+  google_maps_flutter: ^2.18.1
+  geolocator: ^14.0.1
+  geocoding: ^5.0.0
+  google_places_flutter: ^2.0.8
+
+  # WebSocket (tracking)
+  socket_io_client: ^3.1.6
+
+  # Payments
+  flutter_stripe: ^13.1.0
+
+  # Local storage
+  flutter_secure_storage: ^11.0.0
+  shared_preferences: ^2.3.2
+
+  # UI / UX
+  flutter_animate: ^4.5.0
+  shimmer: ^3.0.0
+  cached_network_image: ^3.4.1
+  image_picker: ^1.1.2
+  lottie: ^3.1.2
+  url_launcher: ^6.3.0
+  share_plus: ^13.3.0
+  intl: ^0.20.2
+  timeago: ^3.7.0
+
+  # Icons
+  flutter_svg: ^2.0.10+1
+  iconsax: ^0.0.8
+
+  # Form validation
+  reactive_forms: ^18.2.2
+
+  # Notifications
+  flutter_local_notifications: ^22.3.0
+  firebase_core: ^4.13.0
+  firebase_messaging: ^16.5.0
+
+  # Deep linking / env
+  flutter_dotenv: ^6.0.1
+  flutter_polyline_points: ^3.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  riverpod_generator: ^4.0.4
+  build_runner: ^2.4.13
+  retrofit_generator: ^10.2.8
+  json_annotation: ^4.9.0
+  json_serializable: ^6.8.0
+  flutter_launcher_icons: ^0.14.3
+  flutter_native_splash: ^2.4.4
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+    - .env
+
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Regular.ttf
+        - asset: assets/fonts/Montserrat-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Montserrat-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Montserrat-Light.ttf
+          weight: 300
+    - family: Cormorant
+      fonts:
+        - asset: assets/fonts/Cormorant-Regular.ttf
+        - asset: assets/fonts/Cormorant-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cormorant-Italic.ttf
+          style: italic
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/logo.png"
+  remove_alpha_ios: true
+
+flutter_native_splash:
+  color: "#000000"
+  image: assets/images/logo.png
+  android_12:
+    image: assets/images/logo.png
+    icon_background_color: "#000000"
