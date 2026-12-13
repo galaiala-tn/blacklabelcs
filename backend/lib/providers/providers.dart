@@ -1,4 +1,4 @@
-import 'package:blacklabelcs01/async_value_extensions.dart';
+import 'package:blacklabelcs/async_value_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,11 +17,13 @@ final paymentsRepoProvider = Provider((_) => PaymentsRepository());
 final invoicesRepoProvider = Provider((_) => InvoicesRepository());
 final notificationsRepoProvider = Provider((_) => NotificationsRepository());
 final adminRepoProvider = Provider((_) => AdminRepository());
-final chauffeurRepoProvider  = Provider((_) => ChauffeurRepository());
+final chauffeurRepoProvider = Provider((_) => ChauffeurRepository());
 final locationsRepoProvider = Provider((_) => LocationsRepository());
 final reviewsRepoProvider = Provider((_) => ReviewsRepository());
 final promoRepoProvider = Provider((_) => PromoRepository());
-final recurringBookingsRepoProvider = Provider((_) => RecurringBookingsRepository());
+final recurringBookingsRepoProvider = Provider(
+  (_) => RecurringBookingsRepository(),
+);
 final chatRepoProvider = Provider((_) => ChatRepository());
 final earningsRepoProvider = Provider((_) => EarningsRepository());
 final tipsRepoProvider = Provider((_) => TipsRepository());
@@ -33,7 +35,7 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
   @override
   Future<UserProfile?> build() async {
     print('🔐 AuthNotifier: Building...');
-    
+
     try {
       final user = await ref.read(authRepoProvider).getMe();
       if (user != null) {
@@ -43,18 +45,18 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
     } catch (e) {
       print('⚠️ AuthNotifier: Could not get user from API: $e');
     }
-    
+
     print('⚠️ AuthNotifier: No authenticated user');
     return null;
   }
 
   Future<bool> login(String email, String password) async {
     print('🔐 AuthNotifier: Login attempt for $email');
-    
+
     try {
       final authRepo = ref.read(authRepoProvider);
       final result = await authRepo.login(email: email, password: password);
-      
+
       print('✅ AuthNotifier: Login successful: ${result.user.email}');
       state = AsyncData(result.user);
       return true;
@@ -74,7 +76,7 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
     String? licenseNumber,
   }) async {
     print('🔐 AuthNotifier: Register attempt for $email');
-    
+
     try {
       final authRepo = ref.read(authRepoProvider);
       final result = await authRepo.register(
@@ -85,7 +87,7 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
         role: role,
         licenseNumber: licenseNumber,
       );
-      
+
       print('✅ AuthNotifier: Registration successful: ${result.user.email}');
       state = AsyncData(result.user);
       return true;
@@ -98,13 +100,13 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
 
   Future<void> logout() async {
     print('🔐 AuthNotifier: Logout attempt');
-    
+
     try {
       await ref.read(authRepoProvider).logout();
     } catch (e) {
       print('⚠️ AuthNotifier: Logout error: $e');
     }
-    
+
     state = const AsyncData(null);
     print('✅ AuthNotifier: Logout complete');
   }
@@ -113,10 +115,9 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
     final current = state.valueOrNull;
     if (current == null) return false;
     try {
-      final updated = await ref.read(authRepoProvider).updateProfile(
-        fullName: fullName,
-        phone: phone,
-      );
+      final updated = await ref
+          .read(authRepoProvider)
+          .updateProfile(fullName: fullName, phone: phone);
       state = AsyncData(updated);
       return true;
     } catch (e) {
@@ -144,7 +145,9 @@ class AuthNotifier extends AsyncNotifier<UserProfile?> {
   String? get userEmail => state.valueOrNull?.email;
 }
 
-final authProvider = AsyncNotifierProvider<AuthNotifier, UserProfile?>(AuthNotifier.new);
+final authProvider = AsyncNotifierProvider<AuthNotifier, UserProfile?>(
+  AuthNotifier.new,
+);
 
 // ─────────────────────────────────────────────
 // Vehicle categories
@@ -156,28 +159,26 @@ final categoriesProvider = FutureProvider<List<VehicleCategory>>(
 // ─────────────────────────────────────────────
 // Reservation list (history)
 // ─────────────────────────────────────────────
-final reservationsProvider = FutureProvider<List<Reservation>>(
-  (ref) async {
-    final authState = ref.watch(authProvider);
-    final user = authState.valueOrNull;
-    
-    if (user == null) {
-      print('⚠️ reservationsProvider: No user authenticated');
-      return [];
-    }
-    
-    print('✅ reservationsProvider: User authenticated (${user.email})');
-    
-    try {
-      final reservations = await ref.read(reservationsRepoProvider).list();
-      print('✅ reservationsProvider: Found ${reservations.length} reservations');
-      return reservations;
-    } catch (e) {
-      print('❌ reservationsProvider error: $e');
-      rethrow;
-    }
-  },
-);
+final reservationsProvider = FutureProvider<List<Reservation>>((ref) async {
+  final authState = ref.watch(authProvider);
+  final user = authState.valueOrNull;
+
+  if (user == null) {
+    print('⚠️ reservationsProvider: No user authenticated');
+    return [];
+  }
+
+  print('✅ reservationsProvider: User authenticated (${user.email})');
+
+  try {
+    final reservations = await ref.read(reservationsRepoProvider).list();
+    print('✅ reservationsProvider: Found ${reservations.length} reservations');
+    return reservations;
+  } catch (e) {
+    print('❌ reservationsProvider error: $e');
+    rethrow;
+  }
+});
 
 // ─────────────────────────────────────────────
 // Single reservation (detail page)
@@ -197,7 +198,8 @@ final tipForReservationProvider = FutureProvider.family<Tip?, String>(
 // Review for a reservation (null if not rated yet)
 // ─────────────────────────────────────────────
 final reviewForReservationProvider = FutureProvider.family<Review?, String>(
-  (ref, reservationId) => ref.read(reviewsRepoProvider).getExisting(reservationId),
+  (ref, reservationId) =>
+      ref.read(reviewsRepoProvider).getExisting(reservationId),
 );
 
 class TipNotifier extends AsyncNotifier<void> {
@@ -207,7 +209,9 @@ class TipNotifier extends AsyncNotifier<void> {
   Future<String> startTip(String reservationId, double amount) async {
     state = const AsyncLoading();
     try {
-      final result = await ref.read(tipsRepoProvider).createIntent(reservationId, amount);
+      final result = await ref
+          .read(tipsRepoProvider)
+          .createIntent(reservationId, amount);
       state = const AsyncData(null);
       return result['clientSecret'] as String;
     } catch (e, st) {
@@ -222,7 +226,9 @@ class TipNotifier extends AsyncNotifier<void> {
 
     for (var i = 0; i < maxAttempts; i++) {
       ref.invalidate(tipForReservationProvider(reservationId));
-      final tip = await ref.read(tipForReservationProvider(reservationId).future);
+      final tip = await ref.read(
+        tipForReservationProvider(reservationId).future,
+      );
       if (tip != null && tip.paidAt != null) {
         return;
       }
@@ -314,69 +320,79 @@ class BookingState {
     String? promoCode,
     bool clearPromoCode = false,
     double? appliedDiscount,
-  }) =>
-      BookingState(
-        categoryId: categoryId ?? this.categoryId,
-        type: type ?? this.type,
-        pickupAddress: pickupAddress ?? this.pickupAddress,
-        pickupLat: pickupLat ?? this.pickupLat,
-        pickupLng: pickupLng ?? this.pickupLng,
-        destinationAddress: destinationAddress ?? this.destinationAddress,
-        destinationLat: destinationLat ?? this.destinationLat,
-        destinationLng: destinationLng ?? this.destinationLng,
-        scheduledAt: scheduledAt ?? this.scheduledAt,
-        bookedHours: bookedHours ?? this.bookedHours,
-        meetAndGreet: meetAndGreet ?? this.meetAndGreet,
-        childSeat: childSeat ?? this.childSeat,
-        flightNumber: flightNumber ?? this.flightNumber,
-        trainNumber: trainNumber ?? this.trainNumber,
-        notesForChauffeur: notesForChauffeur ?? this.notesForChauffeur,
-        stops: stops ?? this.stops,
-        priceBreakdown: priceBreakdown ?? this.priceBreakdown,
-        promoCode: clearPromoCode ? null : (promoCode ?? this.promoCode),
-        appliedDiscount: clearPromoCode ? 0 : (appliedDiscount ?? this.appliedDiscount),
-      );
+  }) => BookingState(
+    categoryId: categoryId ?? this.categoryId,
+    type: type ?? this.type,
+    pickupAddress: pickupAddress ?? this.pickupAddress,
+    pickupLat: pickupLat ?? this.pickupLat,
+    pickupLng: pickupLng ?? this.pickupLng,
+    destinationAddress: destinationAddress ?? this.destinationAddress,
+    destinationLat: destinationLat ?? this.destinationLat,
+    destinationLng: destinationLng ?? this.destinationLng,
+    scheduledAt: scheduledAt ?? this.scheduledAt,
+    bookedHours: bookedHours ?? this.bookedHours,
+    meetAndGreet: meetAndGreet ?? this.meetAndGreet,
+    childSeat: childSeat ?? this.childSeat,
+    flightNumber: flightNumber ?? this.flightNumber,
+    trainNumber: trainNumber ?? this.trainNumber,
+    notesForChauffeur: notesForChauffeur ?? this.notesForChauffeur,
+    stops: stops ?? this.stops,
+    priceBreakdown: priceBreakdown ?? this.priceBreakdown,
+    promoCode: clearPromoCode ? null : (promoCode ?? this.promoCode),
+    appliedDiscount: clearPromoCode
+        ? 0
+        : (appliedDiscount ?? this.appliedDiscount),
+  );
 
   Map<String, dynamic> toCreateDto() => {
-        'categoryId': categoryId,
-        'type': type,
-        'scheduledAt': scheduledAt!.toIso8601String(),
-        'pickupAddress': pickupAddress,
-        'pickupLat': pickupLat,
-        'pickupLng': pickupLng,
-        if (destinationAddress != null) 'destinationAddress': destinationAddress,
-        if (destinationLat != null) 'destinationLat': destinationLat,
-        if (destinationLng != null) 'destinationLng': destinationLng,
-        if (type == 'hourly_chauffeur') 'bookedHours': bookedHours,
-        if (stops.isNotEmpty) 'stops': stops,
-        'meetAndGreet': meetAndGreet,
-        'childSeat': childSeat,
-        if (flightNumber != null) 'flightNumber': flightNumber,
-        if (trainNumber != null) 'trainNumber': trainNumber,
-        if (notesForChauffeur != null) 'notesForChauffeur': notesForChauffeur,
-        if (promoCode != null) 'promoCode': promoCode,
-      };
+    'categoryId': categoryId,
+    'type': type,
+    'scheduledAt': scheduledAt!.toIso8601String(),
+    'pickupAddress': pickupAddress,
+    'pickupLat': pickupLat,
+    'pickupLng': pickupLng,
+    if (destinationAddress != null) 'destinationAddress': destinationAddress,
+    if (destinationLat != null) 'destinationLat': destinationLat,
+    if (destinationLng != null) 'destinationLng': destinationLng,
+    if (type == 'hourly_chauffeur') 'bookedHours': bookedHours,
+    if (stops.isNotEmpty) 'stops': stops,
+    'meetAndGreet': meetAndGreet,
+    'childSeat': childSeat,
+    if (flightNumber != null) 'flightNumber': flightNumber,
+    if (trainNumber != null) 'trainNumber': trainNumber,
+    if (notesForChauffeur != null) 'notesForChauffeur': notesForChauffeur,
+    if (promoCode != null) 'promoCode': promoCode,
+  };
 }
 
 class BookingNotifier extends Notifier<BookingState> {
   @override
   BookingState build() => const BookingState();
 
-  void setCategory(String categoryId) => state = state.copyWith(categoryId: categoryId);
+  void setCategory(String categoryId) =>
+      state = state.copyWith(categoryId: categoryId);
   void setType(String type) => state = state.copyWith(type: type);
   void setMeetAndGreet(bool v) => state = state.copyWith(meetAndGreet: v);
   void setChildSeat(bool v) => state = state.copyWith(childSeat: v);
   void setBookedHours(int h) => state = state.copyWith(bookedHours: h);
   void setScheduledAt(DateTime dt) => state = state.copyWith(scheduledAt: dt);
 
-  void setPickup(String address, double lat, double lng) =>
-      state = state.copyWith(pickupAddress: address, pickupLat: lat, pickupLng: lng);
+  void setPickup(String address, double lat, double lng) => state = state
+      .copyWith(pickupAddress: address, pickupLat: lat, pickupLng: lng);
 
   void setDestination(String address, double lat, double lng) =>
-      state = state.copyWith(destinationAddress: address, destinationLat: lat, destinationLng: lng);
+      state = state.copyWith(
+        destinationAddress: address,
+        destinationLat: lat,
+        destinationLng: lng,
+      );
 
   void setExtraInfo({String? flight, String? train, String? notes}) =>
-      state = state.copyWith(flightNumber: flight, trainNumber: train, notesForChauffeur: notes);
+      state = state.copyWith(
+        flightNumber: flight,
+        trainNumber: train,
+        notesForChauffeur: notes,
+      );
 
   void addStop(Map<String, dynamic> stop) =>
       state = state.copyWith(stops: [...state.stops, stop]);
@@ -393,7 +409,9 @@ class BookingNotifier extends Notifier<BookingState> {
     if (state.categoryId == null) return 'Select a vehicle first';
     try {
       final subtotal = state.priceBreakdown?.subtotal ?? 0;
-      final discount = await ref.read(promoRepoProvider).preview(
+      final discount = await ref
+          .read(promoRepoProvider)
+          .preview(
             code: code,
             categoryId: state.categoryId!,
             subtotal: subtotal,
@@ -410,7 +428,9 @@ class BookingNotifier extends Notifier<BookingState> {
   Future<PriceBreakdown?> refreshQuote() async {
     if (state.categoryId == null || state.type == null) return null;
     try {
-      final breakdown = await ref.read(pricingRepoProvider).quote(
+      final breakdown = await ref
+          .read(pricingRepoProvider)
+          .quote(
             categoryId: state.categoryId!,
             type: state.type!,
             meetAndGreet: state.meetAndGreet,
@@ -425,7 +445,9 @@ class BookingNotifier extends Notifier<BookingState> {
   }
 }
 
-final bookingProvider = NotifierProvider<BookingNotifier, BookingState>(BookingNotifier.new);
+final bookingProvider = NotifierProvider<BookingNotifier, BookingState>(
+  BookingNotifier.new,
+);
 
 // ─────────────────────────────────────────────
 // Admin providers
@@ -442,9 +464,10 @@ final adminChauffeursProvider = FutureProvider<List<Map<String, dynamic>>>(
   (ref) => ref.read(adminRepoProvider).listChauffeurs(),
 );
 
-final adminPendingVerificationsProvider = FutureProvider<List<Map<String, dynamic>>>(
-  (ref) => ref.read(adminRepoProvider).listPendingVerifications(),
-);
+final adminPendingVerificationsProvider =
+    FutureProvider<List<Map<String, dynamic>>>(
+      (ref) => ref.read(adminRepoProvider).listPendingVerifications(),
+    );
 
 final adminVehiclesProvider = FutureProvider<List<Vehicle>>(
   (ref) => ref.read(adminRepoProvider).listVehicles(),
@@ -469,14 +492,14 @@ final chauffeurTripsProvider = FutureProvider<List<Reservation>>(
   (ref) => ref.read(chauffeurRepoProvider).myTrips(),
 );
 
-final chauffeurNewReservationsProvider = FutureProvider<List<Reservation>>(
-  (ref) async {
-    final trips = await ref.watch(chauffeurTripsProvider.future);
-    final upcoming = trips.where((r) => r.isUpcoming).toList()
-      ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
-    return upcoming;
-  },
-);
+final chauffeurNewReservationsProvider = FutureProvider<List<Reservation>>((
+  ref,
+) async {
+  final trips = await ref.watch(chauffeurTripsProvider.future);
+  final upcoming = trips.where((r) => r.isUpcoming).toList()
+    ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+  return upcoming;
+});
 
 // ─────────────────────────────────────────────
 // Locations (favorite addresses)
@@ -489,12 +512,15 @@ final savedLocationsProvider = FutureProvider<List<SavedLocation>>(
 // Reviews
 // ─────────────────────────────────────────────
 final chauffeurReviewsProvider = FutureProvider.family<List<Review>, String>(
-  (ref, chauffeurId) => ref.read(reviewsRepoProvider).listForChauffeur(chauffeurId),
+  (ref, chauffeurId) =>
+      ref.read(reviewsRepoProvider).listForChauffeur(chauffeurId),
 );
 
-final chauffeurRatingSummaryProvider = FutureProvider.family<ChauffeurRatingSummary, String>(
-  (ref, chauffeurId) => ref.read(reviewsRepoProvider).getSummary(chauffeurId),
-);
+final chauffeurRatingSummaryProvider =
+    FutureProvider.family<ChauffeurRatingSummary, String>(
+      (ref, chauffeurId) =>
+          ref.read(reviewsRepoProvider).getSummary(chauffeurId),
+    );
 
 // ─────────────────────────────────────────────
 // Recurring bookings
@@ -517,13 +543,12 @@ final chauffeurEarningsProvider = FutureProvider<EarningsSummary>(
   (ref) => ref.read(earningsRepoProvider).getMine(),
 );
 
-final adminChauffeurEarningsProvider = FutureProvider.family<EarningsSummary, String>(
-  (ref, chauffeurId) async {
-    final dio = ref.read(adminRepoProvider);
-    final data = await dio.getChauffeurEarnings(chauffeurId);
-    return EarningsSummary.fromJson(data);
-  },
-);
+final adminChauffeurEarningsProvider =
+    FutureProvider.family<EarningsSummary, String>((ref, chauffeurId) async {
+      final dio = ref.read(adminRepoProvider);
+      final data = await dio.getChauffeurEarnings(chauffeurId);
+      return EarningsSummary.fromJson(data);
+    });
 
 // ─────────────────────────────────────────────
 // Chat
@@ -553,11 +578,16 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   Future<void> toggle() async {
     state = state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefsKey, state == ThemeMode.light ? 'light' : 'dark');
+    await prefs.setString(
+      _prefsKey,
+      state == ThemeMode.light ? 'light' : 'dark',
+    );
   }
 }
 
-final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
 
 class LocaleNotifier extends Notifier<Locale> {
   static const _prefsKey = 'bl_locale';
@@ -581,7 +611,9 @@ class LocaleNotifier extends Notifier<Locale> {
   }
 }
 
-final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
+  LocaleNotifier.new,
+);
 
 // ─────────────────────────────────────────────
 // Auth helper providers

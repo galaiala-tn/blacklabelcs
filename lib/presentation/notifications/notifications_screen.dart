@@ -1,4 +1,4 @@
-import 'package:blacklabelcs01/async_value_extensions.dart';
+import 'package:blacklabelcs/async_value_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -30,7 +30,11 @@ class NotificationsScreen extends ConsumerWidget {
   }
 
   /// Affiche la modale de confirmation puis supprime la notification côté serveur.
-  Future<bool> _confirmDelete(BuildContext context, WidgetRef ref, String id) async {
+  Future<bool> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -41,19 +45,30 @@ class NotificationsScreen extends ConsumerWidget {
         ),
         title: Text(
           'Supprimer la notification ?',
-          style: BLTextStyles.headingSmall.copyWith(color: BLColors.textPrimary, fontSize: 16),
+          style: BLTextStyles.headingSmall.copyWith(
+            color: BLColors.textPrimary,
+            fontSize: 16,
+          ),
         ),
         content: Text(
           'Cette notification sera supprimée définitivement. Cette action est irréversible.',
-          style: BLTextStyles.bodySmall.copyWith(color: BLColors.textSecondary, height: 1.4),
+          style: BLTextStyles.bodySmall.copyWith(
+            color: BLColors.textSecondary,
+            height: 1.4,
+          ),
         ),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        actionsPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(
               'Annuler',
-              style: BLTextStyles.bodyMedium.copyWith(color: BLColors.textMuted),
+              style: BLTextStyles.bodyMedium.copyWith(
+                color: BLColors.textMuted,
+              ),
             ),
           ),
           ElevatedButton(
@@ -62,9 +77,14 @@ class NotificationsScreen extends ConsumerWidget {
               backgroundColor: Colors.redAccent.shade700,
               foregroundColor: Colors.white,
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-            child: const Text('Supprimer', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+            child: const Text(
+              'Supprimer',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
           ),
         ],
       ),
@@ -78,14 +98,22 @@ class NotificationsScreen extends ConsumerWidget {
       return true;
     } catch (e) {
       if (context.mounted) {
-        _showCustomSnackBar(context, message: 'Impossible de supprimer la notification', isError: true);
+        _showCustomSnackBar(
+          context,
+          message: 'Impossible de supprimer la notification',
+          isError: true,
+        );
       }
       return false;
     }
   }
 
   /// Modale de confirmation pour supprimer TOUTES les notifications.
-  Future<void> _confirmDeleteAll(BuildContext context, WidgetRef ref, int count) async {
+  Future<void> _confirmDeleteAll(
+    BuildContext context,
+    WidgetRef ref,
+    int count,
+  ) async {
     if (count == 0) return;
 
     final confirmed = await showDialog<bool>(
@@ -98,19 +126,30 @@ class NotificationsScreen extends ConsumerWidget {
         ),
         title: Text(
           'Tout effacer ?',
-          style: BLTextStyles.headingSmall.copyWith(color: BLColors.textPrimary, fontSize: 16),
+          style: BLTextStyles.headingSmall.copyWith(
+            color: BLColors.textPrimary,
+            fontSize: 16,
+          ),
         ),
         content: Text(
           'Vous allez supprimer définitivement vos $count notification${count > 1 ? 's' : ''}.',
-          style: BLTextStyles.bodySmall.copyWith(color: BLColors.textSecondary, height: 1.4),
+          style: BLTextStyles.bodySmall.copyWith(
+            color: BLColors.textSecondary,
+            height: 1.4,
+          ),
         ),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        actionsPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(
               'Annuler',
-              style: BLTextStyles.bodyMedium.copyWith(color: BLColors.textMuted),
+              style: BLTextStyles.bodyMedium.copyWith(
+                color: BLColors.textMuted,
+              ),
             ),
           ),
           ElevatedButton(
@@ -119,9 +158,14 @@ class NotificationsScreen extends ConsumerWidget {
               backgroundColor: Colors.redAccent.shade700,
               foregroundColor: Colors.white,
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-            child: const Text('Tout effacer', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+            child: const Text(
+              'Tout effacer',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
           ),
         ],
       ),
@@ -133,11 +177,18 @@ class NotificationsScreen extends ConsumerWidget {
       await ref.read(notificationsRepoProvider).deleteAll();
       ref.invalidate(notificationsProvider);
       if (context.mounted) {
-        _showCustomSnackBar(context, message: 'Toutes les notifications ont été effacées');
+        _showCustomSnackBar(
+          context,
+          message: 'Toutes les notifications ont été effacées',
+        );
       }
     } catch (e) {
       if (context.mounted) {
-        _showCustomSnackBar(context, message: 'Impossible de vider les notifications', isError: true);
+        _showCustomSnackBar(
+          context,
+          message: 'Impossible de vider les notifications',
+          isError: true,
+        );
       }
     }
   }
@@ -154,7 +205,11 @@ class NotificationsScreen extends ConsumerWidget {
         actions: [
           if (count > 0)
             IconButton(
-              icon: const Icon(Icons.delete_sweep_rounded, color: BLColors.gold, size: 22),
+              icon: const Icon(
+                Icons.delete_sweep_rounded,
+                color: BLColors.gold,
+                size: 22,
+              ),
               tooltip: 'Tout effacer',
               onPressed: () => _confirmDeleteAll(context, ref, count),
             ),
@@ -183,12 +238,16 @@ class NotificationsScreen extends ConsumerWidget {
                     const SizedBox(height: 14),
                     Text(
                       'Aucune notification',
-                      style: BLTextStyles.headingSmall.copyWith(color: BLColors.textPrimary),
+                      style: BLTextStyles.headingSmall.copyWith(
+                        color: BLColors.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Vos mises à jour de réservation apparaîtront ici.',
-                      style: BLTextStyles.bodySmall.copyWith(color: BLColors.textSecondary),
+                      style: BLTextStyles.bodySmall.copyWith(
+                        color: BLColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -215,10 +274,18 @@ class NotificationsScreen extends ConsumerWidget {
                       children: [
                         Text(
                           'Supprimer',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
                         ),
                         SizedBox(width: 8),
-                        Icon(Icons.delete_outline_rounded, color: Colors.white, size: 20),
+                        Icon(
+                          Icons.delete_outline_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                       ],
                     ),
                   ),
@@ -227,7 +294,9 @@ class NotificationsScreen extends ConsumerWidget {
                     goldBorder: !n.isRead,
                     onTap: () async {
                       if (!n.isRead) {
-                        await ref.read(notificationsRepoProvider).markRead(n.id);
+                        await ref
+                            .read(notificationsRepoProvider)
+                            .markRead(n.id);
                         ref.invalidate(notificationsProvider);
                       }
                     },
@@ -242,14 +311,20 @@ class NotificationsScreen extends ConsumerWidget {
                             color: BLColors.blackElevated,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: !n.isRead ? BLColors.gold.withOpacity(0.5) : BLColors.divider,
+                              color: !n.isRead
+                                  ? BLColors.gold.withOpacity(0.5)
+                                  : BLColors.divider,
                               width: 0.5,
                             ),
                           ),
-                          child: Icon(_iconFor(n.type), color: BLColors.gold, size: 18),
+                          child: Icon(
+                            _iconFor(n.type),
+                            color: BLColors.gold,
+                            size: 18,
+                          ),
                         ),
                         const SizedBox(width: 12),
-                        
+
                         // Contenu de la notification
                         Expanded(
                           child: Column(
@@ -263,7 +338,9 @@ class NotificationsScreen extends ConsumerWidget {
                                       style: BLTextStyles.headingSmall.copyWith(
                                         color: BLColors.textPrimary,
                                         fontSize: 13,
-                                        fontWeight: !n.isRead ? FontWeight.w700 : FontWeight.w600,
+                                        fontWeight: !n.isRead
+                                            ? FontWeight.w700
+                                            : FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -307,17 +384,26 @@ class NotificationsScreen extends ConsumerWidget {
             );
           },
           loading: () => const Center(
-            child: CircularProgressIndicator(color: BLColors.gold, strokeWidth: 2),
+            child: CircularProgressIndicator(
+              color: BLColors.gold,
+              strokeWidth: 2,
+            ),
           ),
           error: (e, _) => Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.error_outline_rounded, color: BLColors.gold, size: 36),
+                const Icon(
+                  Icons.error_outline_rounded,
+                  color: BLColors.gold,
+                  size: 36,
+                ),
                 const SizedBox(height: 10),
                 Text(
                   'Impossible de charger les notifications',
-                  style: BLTextStyles.bodyMedium.copyWith(color: BLColors.textSecondary),
+                  style: BLTextStyles.bodyMedium.copyWith(
+                    color: BLColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -329,12 +415,19 @@ class NotificationsScreen extends ConsumerWidget {
 }
 
 /// Affiche un SnackBar personnalisé
-void _showCustomSnackBar(BuildContext context, {required String message, bool isError = false}) {
+void _showCustomSnackBar(
+  BuildContext context, {
+  required String message,
+  bool isError = false,
+}) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Text(
         message,
-        style: TextStyle(color: isError ? Colors.white : BLColors.textOnGold, fontSize: 13),
+        style: TextStyle(
+          color: isError ? Colors.white : BLColors.textOnGold,
+          fontSize: 13,
+        ),
       ),
       backgroundColor: isError ? Colors.red : BLColors.gold,
       behavior: SnackBarBehavior.floating,

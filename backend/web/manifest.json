@@ -1,6 +1,6 @@
 {
-    "name": "blacklabelcs01",
-    "short_name": "blacklabelcs01",
+    "name": "blacklabelcs",
+    "short_name": "blacklabelcs",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

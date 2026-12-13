@@ -6,8 +6,8 @@
 // peut envoyer à quelqu'un qui n'a pas l'app. Miroir de
 // sharing.controller.ts / sharing.service.ts.
 // ─────────────────────────────────────────────
-import 'package:blacklabelcs01/data/datasources/api_client.dart';
-import 'package:blacklabelcs01/presentation/tracking/sharing_models.dart';
+import 'package:blacklabelcs/data/datasources/api_client.dart';
+import 'package:blacklabelcs/presentation/tracking/sharing_models.dart';
 import 'package:dio/dio.dart';
 
 class SharingRepository {
@@ -18,7 +18,10 @@ class SharingRepository {
   /// qu'elle n'est ni 'completed' ni 'cancelled' (403 / 400 sinon).
   Future<ShareLink> createLink(String reservationId) async {
     try {
-      final res = await _dio.post('/sharing', data: {'reservationId': reservationId});
+      final res = await _dio.post(
+        '/sharing',
+        data: {'reservationId': reservationId},
+      );
       return ShareLink.fromJson(res.data as Map<String, dynamic>);
     } on DioException catch (e) {
       print('Error creating share link: ${e.response?.data ?? e.message}');

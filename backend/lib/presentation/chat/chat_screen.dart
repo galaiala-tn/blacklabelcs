@@ -1,4 +1,4 @@
-import 'package:blacklabelcs01/async_value_extensions.dart';
+import 'package:blacklabelcs/async_value_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -37,7 +37,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _loadHistory() async {
     try {
-      final history = await ref.read(chatRepoProvider).history(widget.reservationId);
+      final history = await ref
+          .read(chatRepoProvider)
+          .history(widget.reservationId);
       if (!mounted) return;
       setState(() {
         _messages.addAll(history);
@@ -77,10 +79,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Future<void> _send() async {
     final text = _messageCtrl.text.trim();
     if (text.isEmpty || _sending) return;
-    
+
     setState(() => _sending = true);
     try {
-      final sent = await ref.read(chatRepoProvider).send(widget.reservationId, text);
+      final sent = await ref
+          .read(chatRepoProvider)
+          .send(widget.reservationId, text);
       if (!mounted) return;
       setState(() {
         _messages.add(sent);
@@ -94,7 +98,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             content: const Text('Impossible d\'envoyer le message'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
         );
       }
@@ -132,20 +138,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                     )
                   : _messages.isEmpty
-                      ? _buildEmptyState(strings)
-                      : ListView.builder(
-                          controller: _scrollCtrl,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          itemCount: _messages.length,
-                          itemBuilder: (_, i) {
-                            final m = _messages[i];
-                            final isMine = m.senderId == myId;
-                            return _ChatBubble(
-                              message: m,
-                              isMine: isMine,
-                            );
-                          },
-                        ),
+                  ? _buildEmptyState(strings)
+                  : ListView.builder(
+                      controller: _scrollCtrl,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      itemCount: _messages.length,
+                      itemBuilder: (_, i) {
+                        final m = _messages[i];
+                        final isMine = m.senderId == myId;
+                        return _ChatBubble(message: m, isMine: isMine);
+                      },
+                    ),
             ),
 
             // Barre de saisie inférieure
@@ -153,7 +159,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
               decoration: const BoxDecoration(
                 color: BLColors.blackCard,
-                border: Border(top: BorderSide(color: BLColors.divider, width: 0.5)),
+                border: Border(
+                  top: BorderSide(color: BLColors.divider, width: 0.5),
+                ),
               ),
               child: Row(
                 children: [
@@ -166,14 +174,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                       child: TextField(
                         controller: _messageCtrl,
-                        style: BLTextStyles.bodyMedium.copyWith(color: BLColors.textPrimary),
+                        style: BLTextStyles.bodyMedium.copyWith(
+                          color: BLColors.textPrimary,
+                        ),
                         cursorColor: BLColors.gold,
                         textCapitalization: TextCapitalization.sentences,
                         decoration: InputDecoration(
                           hintText: strings.t('type_a_message'),
-                          hintStyle: BLTextStyles.bodyMedium.copyWith(color: BLColors.textMuted),
+                          hintStyle: BLTextStyles.bodyMedium.copyWith(
+                            color: BLColors.textMuted,
+                          ),
                           border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 12,
+                          ),
                         ),
                         onSubmitted: (_) => _send(),
                       ),
@@ -243,12 +258,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           const SizedBox(height: 12),
           Text(
             'Aucun message pour le moment',
-            style: BLTextStyles.headingSmall.copyWith(color: BLColors.textPrimary),
+            style: BLTextStyles.headingSmall.copyWith(
+              color: BLColors.textPrimary,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             'Posez vos questions ou donnez des indications à votre chauffeur.',
-            style: BLTextStyles.bodySmall.copyWith(color: BLColors.textSecondary),
+            style: BLTextStyles.bodySmall.copyWith(
+              color: BLColors.textSecondary,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
@@ -262,10 +281,7 @@ class _ChatBubble extends StatelessWidget {
   final ChatMessage message;
   final bool isMine;
 
-  const _ChatBubble({
-    required this.message,
-    required this.isMine,
-  });
+  const _ChatBubble({required this.message, required this.isMine});
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +292,9 @@ class _ChatBubble extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.75,
+        ),
         decoration: BoxDecoration(
           color: isMine ? BLColors.gold.withOpacity(0.12) : BLColors.blackCard,
           borderRadius: BorderRadius.only(
@@ -291,7 +309,9 @@ class _ChatBubble extends StatelessWidget {
           ),
         ),
         child: Column(
-          crossAxisAlignment: isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isMine
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             Text(
               message.message,
@@ -304,7 +324,9 @@ class _ChatBubble extends StatelessWidget {
             Text(
               formattedTime,
               style: TextStyle(
-                color: isMine ? BLColors.gold.withOpacity(0.8) : BLColors.textMuted,
+                color: isMine
+                    ? BLColors.gold.withOpacity(0.8)
+                    : BLColors.textMuted,
                 fontSize: 9,
                 fontWeight: FontWeight.w400,
               ),

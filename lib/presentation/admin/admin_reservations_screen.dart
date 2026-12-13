@@ -1,4 +1,4 @@
-import 'package:blacklabelcs01/async_value_extensions.dart';
+import 'package:blacklabelcs/async_value_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
@@ -16,7 +16,9 @@ class AdminReservationsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: isWide ? null : const BLAppBar(title: 'Reservations', showBack: false),
+      appBar: isWide
+          ? null
+          : const BLAppBar(title: 'Reservations', showBack: false),
       body: SafeArea(
         child: RefreshIndicator(
           color: BLColors.gold,
@@ -31,13 +33,20 @@ class AdminReservationsScreen extends ConsumerWidget {
               ],
               reservationsAsync.when(
                 data: (list) => Column(
-                  children: list.map((r) => _ReservationRow(reservation: r)).toList(),
+                  children: list
+                      .map((r) => _ReservationRow(reservation: r))
+                      .toList(),
                 ),
                 loading: () => const Padding(
                   padding: EdgeInsets.symmetric(vertical: 80),
-                  child: Center(child: CircularProgressIndicator(color: BLColors.gold)),
+                  child: Center(
+                    child: CircularProgressIndicator(color: BLColors.gold),
+                  ),
                 ),
-                error: (e, _) => Text('Could not load reservations', style: BLTextStyles.bodyMedium),
+                error: (e, _) => Text(
+                  'Could not load reservations',
+                  style: BLTextStyles.bodyMedium,
+                ),
               ),
             ],
           ),
@@ -59,30 +68,44 @@ class _ReservationRow extends ConsumerWidget {
         behavior: HitTestBehavior.opaque,
         onTap: () => _showReservationDetails(context, ref),
         child: BLCard(
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Text(reservation.referenceCode, style: BLTextStyles.headingSmall),
-                  const SizedBox(width: 10),
-                  BLStatusBadge(status: reservation.status),
-                ]),
-                const SizedBox(height: 6),
-                Text(reservation.pickupAddress, style: BLTextStyles.bodySmall,
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 4),
-                Text(
-                  '${reservation.category?.displayName ?? ''} • \$${reservation.totalPrice.toStringAsFixed(2)}',
-                  style: BLTextStyles.bodySmall,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          reservation.referenceCode,
+                          style: BLTextStyles.headingSmall,
+                        ),
+                        const SizedBox(width: 10),
+                        BLStatusBadge(status: reservation.status),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      reservation.pickupAddress,
+                      style: BLTextStyles.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${reservation.category?.displayName ?? ''} • \$${reservation.totalPrice.toStringAsFixed(2)}',
+                      style: BLTextStyles.bodySmall,
+                    ),
+                  ],
                 ),
-              ]),
-            ),
-            if (reservation.status == 'confirmed')
-              TextButton(
-                onPressed: () => _showAssignDialog(context, ref),
-                child: const Text('Assign'),
               ),
-          ]),
+              if (reservation.status == 'confirmed')
+                TextButton(
+                  onPressed: () => _showAssignDialog(context, ref),
+                  child: const Text('Assign'),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -147,7 +170,8 @@ class _ReservationDetailsSheet extends ConsumerWidget {
       if (chauffeursList != null) {
         final match = chauffeursList.where((c) => c['id'] == r.chauffeurId);
         if (match.isNotEmpty) {
-          final profile = match.first['profiles'] as Map<String, dynamic>? ?? {};
+          final profile =
+              match.first['profiles'] as Map<String, dynamic>? ?? {};
           chauffeurName = profile['full_name'] as String?;
         }
       }
@@ -175,23 +199,44 @@ class _ReservationDetailsSheet extends ConsumerWidget {
                 ),
               ),
             ),
-            Row(children: [
-              Expanded(
-                child: Text(r.referenceCode, style: BLTextStyles.headingSmall),
-              ),
-              BLStatusBadge(status: r.status),
-            ]),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    r.referenceCode,
+                    style: BLTextStyles.headingSmall,
+                  ),
+                ),
+                BLStatusBadge(status: r.status),
+              ],
+            ),
             const SizedBox(height: 4),
             Text(
-              r.type == 'hourly_chauffeur' ? 'Hourly chauffeur' : 'One-way transfer',
-              style: BLTextStyles.bodySmall.copyWith(color: BLColors.textPrimary.withOpacity(0.6)),
+              r.type == 'hourly_chauffeur'
+                  ? 'Hourly chauffeur'
+                  : 'One-way transfer',
+              style: BLTextStyles.bodySmall.copyWith(
+                color: BLColors.textPrimary.withOpacity(0.6),
+              ),
             ),
 
             const _SectionLabel('Trip'),
-            _DetailRow(icon: Icons.schedule_outlined, label: 'Scheduled', value: _formatDate(r.scheduledAt)),
-            _DetailRow(icon: Icons.trip_origin, label: 'Pickup', value: r.pickupAddress),
+            _DetailRow(
+              icon: Icons.schedule_outlined,
+              label: 'Scheduled',
+              value: _formatDate(r.scheduledAt),
+            ),
+            _DetailRow(
+              icon: Icons.trip_origin,
+              label: 'Pickup',
+              value: r.pickupAddress,
+            ),
             if (r.destinationAddress != null)
-              _DetailRow(icon: Icons.flag_outlined, label: 'Destination', value: r.destinationAddress!),
+              _DetailRow(
+                icon: Icons.flag_outlined,
+                label: 'Destination',
+                value: r.destinationAddress!,
+              ),
             if (r.stops.isNotEmpty)
               for (final s in r.stops)
                 _DetailRow(
@@ -200,22 +245,46 @@ class _ReservationDetailsSheet extends ConsumerWidget {
                   value: s.address,
                 ),
             if (r.bookedHours != null)
-              _DetailRow(icon: Icons.timer_outlined, label: 'Booked hours', value: '${r.bookedHours} h'),
+              _DetailRow(
+                icon: Icons.timer_outlined,
+                label: 'Booked hours',
+                value: '${r.bookedHours} h',
+              ),
             if (r.distanceKm != null)
-              _DetailRow(icon: Icons.route_outlined, label: 'Distance', value: '${r.distanceKm!.toStringAsFixed(1)} km'),
+              _DetailRow(
+                icon: Icons.route_outlined,
+                label: 'Distance',
+                value: '${r.distanceKm!.toStringAsFixed(1)} km',
+              ),
             if (r.durationMinutes != null)
-              _DetailRow(icon: Icons.hourglass_bottom_outlined, label: 'Duration', value: '${r.durationMinutes} min'),
+              _DetailRow(
+                icon: Icons.hourglass_bottom_outlined,
+                label: 'Duration',
+                value: '${r.durationMinutes} min',
+              ),
             if (r.flightNumber != null)
-              _DetailRow(icon: Icons.flight_outlined, label: 'Flight number', value: r.flightNumber!),
+              _DetailRow(
+                icon: Icons.flight_outlined,
+                label: 'Flight number',
+                value: r.flightNumber!,
+              ),
             if (r.trainNumber != null)
-              _DetailRow(icon: Icons.train_outlined, label: 'Train number', value: r.trainNumber!),
+              _DetailRow(
+                icon: Icons.train_outlined,
+                label: 'Train number',
+                value: r.trainNumber!,
+              ),
             _DetailRow(
               icon: Icons.handshake_outlined,
               label: 'Meet & greet',
               value: r.meetAndGreet ? 'Yes' : 'No',
             ),
             if (r.notesForChauffeur != null && r.notesForChauffeur!.isNotEmpty)
-              _DetailRow(icon: Icons.notes_outlined, label: 'Notes for chauffeur', value: r.notesForChauffeur!),
+              _DetailRow(
+                icon: Icons.notes_outlined,
+                label: 'Notes for chauffeur',
+                value: r.notesForChauffeur!,
+              ),
 
             const _SectionLabel('Vehicle category'),
             _DetailRow(
@@ -227,27 +296,56 @@ class _ReservationDetailsSheet extends ConsumerWidget {
               _DetailRow(
                 icon: Icons.groups_outlined,
                 label: 'Capacity',
-                value: '${r.category!.passengerCapacity} passengers • ${r.category!.luggageCapacity} bags',
+                value:
+                    '${r.category!.passengerCapacity} passengers • ${r.category!.luggageCapacity} bags',
               ),
 
             const _SectionLabel('Pricing'),
-            _DetailRow(icon: Icons.attach_money, label: 'Base price', value: _money(r.basePrice)),
+            _DetailRow(
+              icon: Icons.attach_money,
+              label: 'Base price',
+              value: _money(r.basePrice),
+            ),
             if (r.stopsPrice > 0)
-              _DetailRow(icon: Icons.add_location_alt_outlined, label: 'Stops price', value: _money(r.stopsPrice)),
+              _DetailRow(
+                icon: Icons.add_location_alt_outlined,
+                label: 'Stops price',
+                value: _money(r.stopsPrice),
+              ),
             if (r.optionsPrice > 0)
-              _DetailRow(icon: Icons.tune, label: 'Options price', value: _money(r.optionsPrice)),
-            _DetailRow(icon: Icons.receipt_long_outlined, label: 'Subtotal', value: _money(r.subtotal)),
+              _DetailRow(
+                icon: Icons.tune,
+                label: 'Options price',
+                value: _money(r.optionsPrice),
+              ),
+            _DetailRow(
+              icon: Icons.receipt_long_outlined,
+              label: 'Subtotal',
+              value: _money(r.subtotal),
+            ),
             _DetailRow(
               icon: Icons.percent_outlined,
               label: 'Tax multiplier',
               value: r.taxMultiplierApplied.toStringAsFixed(2),
             ),
             if (r.discountAmount > 0)
-              _DetailRow(icon: Icons.discount_outlined, label: 'Discount', value: '-${_money(r.discountAmount)}'),
-            _DetailRow(icon: Icons.payments_outlined, label: 'Total price', value: _money(r.totalPrice)),
+              _DetailRow(
+                icon: Icons.discount_outlined,
+                label: 'Discount',
+                value: '-${_money(r.discountAmount)}',
+              ),
+            _DetailRow(
+              icon: Icons.payments_outlined,
+              label: 'Total price',
+              value: _money(r.totalPrice),
+            ),
 
             const _SectionLabel('Reference'),
-            _DetailRow(icon: Icons.confirmation_number_outlined, label: 'Reservation ID', value: r.id),
+            _DetailRow(
+              icon: Icons.confirmation_number_outlined,
+              label: 'Reservation ID',
+              value: r.id,
+            ),
             _DetailRow(
               icon: Icons.person_outline,
               label: 'Customer',
@@ -264,8 +362,16 @@ class _ReservationDetailsSheet extends ConsumerWidget {
                     : r.chauffeurId!,
               ),
             if (r.vehicleId != null)
-              _DetailRow(icon: Icons.directions_car_filled_outlined, label: 'Vehicle ID', value: r.vehicleId!),
-            _DetailRow(icon: Icons.event_note_outlined, label: 'Created', value: _formatDate(r.createdAt)),
+              _DetailRow(
+                icon: Icons.directions_car_filled_outlined,
+                label: 'Vehicle ID',
+                value: r.vehicleId!,
+              ),
+            _DetailRow(
+              icon: Icons.event_note_outlined,
+              label: 'Created',
+              value: _formatDate(r.createdAt),
+            ),
 
             if (r.status == 'confirmed') ...[
               const SizedBox(height: 22),
@@ -283,7 +389,8 @@ class _ReservationDetailsSheet extends ConsumerWidget {
                     Navigator.of(context).pop();
                     showDialog(
                       context: context,
-                      builder: (_) => _AssignChauffeurDialog(reservationId: r.id),
+                      builder: (_) =>
+                          _AssignChauffeurDialog(reservationId: r.id),
                     );
                   },
                 ),
@@ -318,7 +425,11 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.icon, required this.label, required this.value});
+  const _DetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   final IconData icon;
   final String label;
@@ -328,17 +439,33 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 18, color: BLColors.gold),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: BLTextStyles.bodySmall.copyWith(color: BLColors.textPrimary.withOpacity(0.5))),
-            const SizedBox(height: 2),
-            Text(value, style: BLTextStyles.bodyMedium.copyWith(color: BLColors.textPrimary)),
-          ]),
-        ),
-      ]),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: BLColors.gold),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: BLTextStyles.bodySmall.copyWith(
+                    color: BLColors.textPrimary.withOpacity(0.5),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: BLTextStyles.bodyMedium.copyWith(
+                    color: BLColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -348,10 +475,12 @@ class _AssignChauffeurDialog extends ConsumerStatefulWidget {
   const _AssignChauffeurDialog({required this.reservationId});
 
   @override
-  ConsumerState<_AssignChauffeurDialog> createState() => _AssignChauffeurDialogState();
+  ConsumerState<_AssignChauffeurDialog> createState() =>
+      _AssignChauffeurDialogState();
 }
 
-class _AssignChauffeurDialogState extends ConsumerState<_AssignChauffeurDialog> {
+class _AssignChauffeurDialogState
+    extends ConsumerState<_AssignChauffeurDialog> {
   String? _selectedChauffeurId;
   bool _submitting = false;
 
@@ -364,64 +493,82 @@ class _AssignChauffeurDialogState extends ConsumerState<_AssignChauffeurDialog> 
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Assign chauffeur', style: BLTextStyles.headingMedium),
-          const SizedBox(height: 16),
-          chauffeursAsync.when(
-            data: (chauffeurs) => SizedBox(
-              width: 320,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: chauffeurs.map((c) {
-                  final id = c['id'] as String;
-                  final name = (c['profiles'] as Map<String, dynamic>?)?['full_name'] ?? id;
-                  final status = c['status'] as String? ?? 'offline';
-                  return RadioListTile<String>(
-                    value: id,
-                    groupValue: _selectedChauffeurId,
-                    onChanged: (v) => setState(() => _selectedChauffeurId = v),
-                    activeColor: BLColors.gold,
-                    title: Text(name, style: BLTextStyles.bodyLarge),
-                    subtitle: Text(status, style: BLTextStyles.bodySmall),
-                  );
-                }).toList(),
-              ),
-            ),
-            loading: () => const Padding(
-              padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(color: BLColors.gold),
-            ),
-            error: (e, _) => Text('Could not load chauffeurs', style: BLTextStyles.bodyMedium),
-          ),
-          const SizedBox(height: 16),
-          Row(children: [
-            Expanded(
-              child: TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: BLButton(
-                label: 'Assign',
-                loading: _submitting,
-                onTap: _selectedChauffeurId == null ? null : () async {
-                  setState(() => _submitting = true);
-                  try {
-                    await ref.read(adminRepoProvider).assignChauffeur(
-                      widget.reservationId, _selectedChauffeurId!,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Assign chauffeur', style: BLTextStyles.headingMedium),
+            const SizedBox(height: 16),
+            chauffeursAsync.when(
+              data: (chauffeurs) => SizedBox(
+                width: 320,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: chauffeurs.map((c) {
+                    final id = c['id'] as String;
+                    final name =
+                        (c['profiles']
+                            as Map<String, dynamic>?)?['full_name'] ??
+                        id;
+                    final status = c['status'] as String? ?? 'offline';
+                    return RadioListTile<String>(
+                      value: id,
+                      groupValue: _selectedChauffeurId,
+                      onChanged: (v) =>
+                          setState(() => _selectedChauffeurId = v),
+                      activeColor: BLColors.gold,
+                      title: Text(name, style: BLTextStyles.bodyLarge),
+                      subtitle: Text(status, style: BLTextStyles.bodySmall),
                     );
-                    ref.invalidate(adminReservationsProvider);
-                    if (context.mounted) Navigator.of(context).pop();
-                  } catch (_) {
-                    setState(() => _submitting = false);
-                  }
-                },
+                  }).toList(),
+                ),
+              ),
+              loading: () => const Padding(
+                padding: EdgeInsets.all(20),
+                child: CircularProgressIndicator(color: BLColors.gold),
+              ),
+              error: (e, _) => Text(
+                'Could not load chauffeurs',
+                style: BLTextStyles.bodyMedium,
               ),
             ),
-          ]),
-        ]),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: BLButton(
+                    label: 'Assign',
+                    loading: _submitting,
+                    onTap: _selectedChauffeurId == null
+                        ? null
+                        : () async {
+                            setState(() => _submitting = true);
+                            try {
+                              await ref
+                                  .read(adminRepoProvider)
+                                  .assignChauffeur(
+                                    widget.reservationId,
+                                    _selectedChauffeurId!,
+                                  );
+                              ref.invalidate(adminReservationsProvider);
+                              if (context.mounted) Navigator.of(context).pop();
+                            } catch (_) {
+                              setState(() => _submitting = false);
+                            }
+                          },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

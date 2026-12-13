@@ -1,4 +1,4 @@
-import 'package:blacklabelcs01/async_value_extensions.dart';
+import 'package:blacklabelcs/async_value_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -99,9 +99,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         }
         if (!isSharedRoute) {
           // Keep each role inside its own area.
-          if (user.isAdmin && !loc.startsWith('/admin')) return '/admin/dashboard';
-          if (user.isChauffeur && !loc.startsWith('/chauffeur')) return '/chauffeur/home';
-          if (user.isCustomer && (loc.startsWith('/admin') || loc.startsWith('/chauffeur'))) {
+          if (user.isAdmin && !loc.startsWith('/admin'))
+            return '/admin/dashboard';
+          if (user.isChauffeur && !loc.startsWith('/chauffeur'))
+            return '/chauffeur/home';
+          if (user.isCustomer &&
+              (loc.startsWith('/admin') || loc.startsWith('/chauffeur'))) {
             return '/home';
           }
         }
@@ -111,11 +114,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
-      GoRoute(path: '/login',  builder: (_, __) => const LoginScreen()),
+      GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
       GoRoute(
         path: '/chat/:id',
-        builder: (_, state) => ChatScreen(reservationId: state.pathParameters['id']!),
+        builder: (_, state) =>
+            ChatScreen(reservationId: state.pathParameters['id']!),
       ),
 
       // ─── Customer ───────────────────────────────────────────────
@@ -123,37 +127,68 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (ctx, state, child) => MainShell(child: child),
         routes: [
           GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
-          GoRoute(path: '/reservations', builder: (_, __) => const MyReservationsScreen()),
-          GoRoute(path: '/book/category', builder: (_, __) => const SelectCategoryScreen()),
+          GoRoute(
+            path: '/reservations',
+            builder: (_, __) => const MyReservationsScreen(),
+          ),
+          GoRoute(
+            path: '/book/category',
+            builder: (_, __) => const SelectCategoryScreen(),
+          ),
           GoRoute(
             path: '/book/location',
             builder: (_, state) => SelectLocationScreen(
               mode: state.uri.queryParameters['mode'] ?? 'pickup',
             ),
           ),
-          GoRoute(path: '/book/details', builder: (_, __) => const BookingDetailsScreen()),
-          GoRoute(path: '/book/confirm', builder: (_, __) => const BookingConfirmationScreen()),
+          GoRoute(
+            path: '/book/details',
+            builder: (_, __) => const BookingDetailsScreen(),
+          ),
+          GoRoute(
+            path: '/book/confirm',
+            builder: (_, __) => const BookingConfirmationScreen(),
+          ),
           GoRoute(
             path: '/reservation/:id',
-            builder: (_, state) => ReservationDetailScreen(id: state.pathParameters['id']!),
+            builder: (_, state) =>
+                ReservationDetailScreen(id: state.pathParameters['id']!),
           ),
           GoRoute(
             path: '/tracking/:id',
-            builder: (_, state) => TrackingScreen(reservationId: state.pathParameters['id']!),
+            builder: (_, state) =>
+                TrackingScreen(reservationId: state.pathParameters['id']!),
           ),
-          GoRoute(path: '/invoices', builder: (_, __) => const InvoicesScreen()),
+          GoRoute(
+            path: '/invoices',
+            builder: (_, __) => const InvoicesScreen(),
+          ),
           GoRoute(
             path: '/invoices/:id',
-            builder: (_, state) => InvoiceDetailScreen(id: state.pathParameters['id']!),
+            builder: (_, state) =>
+                InvoiceDetailScreen(id: state.pathParameters['id']!),
           ),
-          GoRoute(path: '/notifications', builder: (_, __) => const NotificationsScreen()),
+          GoRoute(
+            path: '/notifications',
+            builder: (_, __) => const NotificationsScreen(),
+          ),
           GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
-          GoRoute(path: '/saved-addresses', builder: (_, __) => const SavedAddressesScreen()),
-          GoRoute(path: '/recurring-bookings', builder: (_, __) => const RecurringBookingsScreen()),
-          GoRoute(path: '/book/recurring-config', builder: (_, __) => const RecurringConfigScreen()),
+          GoRoute(
+            path: '/saved-addresses',
+            builder: (_, __) => const SavedAddressesScreen(),
+          ),
+          GoRoute(
+            path: '/recurring-bookings',
+            builder: (_, __) => const RecurringBookingsScreen(),
+          ),
+          GoRoute(
+            path: '/book/recurring-config',
+            builder: (_, __) => const RecurringConfigScreen(),
+          ),
           GoRoute(
             path: '/reservation/:id/rate',
-            builder: (_, state) => RateTripScreen(reservationId: state.pathParameters['id']!),
+            builder: (_, state) =>
+                RateTripScreen(reservationId: state.pathParameters['id']!),
           ),
         ],
       ),
@@ -162,13 +197,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (ctx, state, child) => ChauffeurShell(child: child),
         routes: [
-          GoRoute(path: '/chauffeur/home', builder: (_, __) => const ChauffeurHomeScreen()),
+          GoRoute(
+            path: '/chauffeur/home',
+            builder: (_, __) => const ChauffeurHomeScreen(),
+          ),
           GoRoute(
             path: '/chauffeur/trip/:id',
-            builder: (_, state) => ChauffeurTripScreen(reservationId: state.pathParameters['id']!),
+            builder: (_, state) =>
+                ChauffeurTripScreen(reservationId: state.pathParameters['id']!),
           ),
-          GoRoute(path: '/chauffeur/profile', builder: (_, __) => const ChauffeurProfileScreen()),
-          GoRoute(path: '/chauffeur/earnings', builder: (_, __) => const ChauffeurEarningsScreen()),
+          GoRoute(
+            path: '/chauffeur/profile',
+            builder: (_, __) => const ChauffeurProfileScreen(),
+          ),
+          GoRoute(
+            path: '/chauffeur/earnings',
+            builder: (_, __) => const ChauffeurEarningsScreen(),
+          ),
         ],
       ),
 
@@ -176,14 +221,38 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (ctx, state, child) => AdminShell(child: child),
         routes: [
-          GoRoute(path: '/admin/dashboard', builder: (_, __) => const AdminDashboardScreen()),
-          GoRoute(path: '/admin/reservations', builder: (_, __) => const AdminReservationsScreen()),
-          GoRoute(path: '/admin/customers', builder: (_, __) => const AdminCustomersScreen()),
-          GoRoute(path: '/admin/chauffeurs', builder: (_, __) => const AdminChauffeursScreen()),
-          GoRoute(path: '/admin/vehicles', builder: (_, __) => const AdminVehiclesScreen()),
-          GoRoute(path: '/admin/payments', builder: (_, __) => const AdminPaymentsScreen()),
-          GoRoute(path: '/admin/invoices', builder: (_, __) => const AdminInvoicesScreen()),
-          GoRoute(path: '/admin/promo-codes', builder: (_, __) => const AdminPromoCodesScreen()),
+          GoRoute(
+            path: '/admin/dashboard',
+            builder: (_, __) => const AdminDashboardScreen(),
+          ),
+          GoRoute(
+            path: '/admin/reservations',
+            builder: (_, __) => const AdminReservationsScreen(),
+          ),
+          GoRoute(
+            path: '/admin/customers',
+            builder: (_, __) => const AdminCustomersScreen(),
+          ),
+          GoRoute(
+            path: '/admin/chauffeurs',
+            builder: (_, __) => const AdminChauffeursScreen(),
+          ),
+          GoRoute(
+            path: '/admin/vehicles',
+            builder: (_, __) => const AdminVehiclesScreen(),
+          ),
+          GoRoute(
+            path: '/admin/payments',
+            builder: (_, __) => const AdminPaymentsScreen(),
+          ),
+          GoRoute(
+            path: '/admin/invoices',
+            builder: (_, __) => const AdminInvoicesScreen(),
+          ),
+          GoRoute(
+            path: '/admin/promo-codes',
+            builder: (_, __) => const AdminPromoCodesScreen(),
+          ),
         ],
       ),
     ],

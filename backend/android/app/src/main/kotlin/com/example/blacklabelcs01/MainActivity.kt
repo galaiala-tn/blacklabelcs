@@ -1,4 +1,4 @@
-package com.example.blacklabelcs01
+package com.example.blacklabelcs
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
