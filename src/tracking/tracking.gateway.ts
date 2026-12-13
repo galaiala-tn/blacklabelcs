@@ -245,6 +245,32 @@ export class TrackingGateway
     return `reservation:${reservationId}`;
   }
 
+  /**
+   * Retourne l'id utilisateur (claim `sub`) d'un access_token Supabase valide.
+   *  - HS256 (ancien secret partagé) : vérification locale, sans appel réseau.
+   *  - ES256 / RS256 (clés de signature asymétriques, cas des projets récents) :
+   *    validation par Supabase Auth, indépendante de l'algorithme.
+   */
+  private async verifyToken(token: string): Promise<string> {
+    const header = jwt.decode(token, { complete: true })?.header;
+
+    if (header?.alg === 'HS256') {
+      const secret = this.config.get<string>('supabase.jwtSecret');
+      if (secret) {
+        const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] }) as { sub: string };
+        return decoded.sub;
+      }
+    }
+
+    const { data, error } = await this.supabase.getClient().auth.getUser(token);
+    if (error || !data?.user) {
+      const err = new Error(error?.message ?? 'Invalid token');
+      if (/expired/i.test(err.message)) err.name = 'TokenExpiredError';
+      throw err;
+    }
+    return data.user.id;
+  }
+
   private async authenticate(client: Socket): Promise<SocketUser> {
     const token =
       (client.handshake.auth?.token as string | undefined) ??
@@ -252,16 +278,13 @@ export class TrackingGateway
 
     if (!token) throw new Error('Missing auth token');
 
-    const secret = this.config.get<string>('supabase.jwtSecret');
-    if (!secret) throw new Error('Server misconfigured: supabase.jwtSecret is empty');
-
-    const decoded = jwt.verify(token, secret) as { sub: string };
+    const userId = await this.verifyToken(token);
 
     const { data, error } = await this.supabase
       .getClient()
       .from('profiles')
       .select('id, role, is_active')
-      .eq('id', decoded.sub)
+      .eq('id', userId)
       .single();
 
     if (error || !data || !data.is_active) throw new Error('Invalid user');
