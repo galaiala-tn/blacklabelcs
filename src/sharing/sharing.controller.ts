@@ -6,6 +6,16 @@ import type { AuthenticatedUser } from '../auth/strategies/jwt.strategy';
 import { SharingService } from './sharing.service';
 import { CreateShareLinkDto } from './dto/sharing.dto';
 
+/** Échappe le texte inséré dans le HTML (les adresses viennent des utilisateurs). */
+function esc(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 @Controller()
 export class SharingController {
   constructor(private readonly sharingService: SharingService) {}
@@ -39,13 +49,13 @@ export class SharingController {
   async getHtml(@Param('token') token: string, @Res() res: Response) {
     try {
       const trip = await this.sharingService.getPublicTrip(token);
-      res.send(this.renderHtml(trip, token));
+      res.send(this.renderHtml(trip));
     } catch (err) {
       res.status(200).send(this.renderError((err as Error).message));
     }
   }
 
-  private renderHtml(trip: Awaited<ReturnType<SharingService['getPublicTrip']>>, token: string): string {
+  private renderHtml(trip: Awaited<ReturnType<SharingService['getPublicTrip']>>): string {
     const statusLabels: Record<string, string> = {
       pending: 'Pending', confirmed: 'Confirmed', chauffeur_assigned: 'Chauffeur assigned',
       on_the_way: 'Chauffeur on the way', arrived: 'Chauffeur arrived', in_progress: 'Trip in progress',
@@ -54,7 +64,9 @@ export class SharingController {
 
     const locationLine = trip.lastLocation
       ? `Last known position: ${trip.lastLocation.lat.toFixed(4)}, ${trip.lastLocation.lng.toFixed(4)}
-         <br><small>as of ${new Date(trip.lastLocation.at).toLocaleTimeString()}</small>`
+         <br><small>as of ${esc(new Date(trip.lastLocation.at).toLocaleTimeString())}</small>
+         <br><a href="https://www.google.com/maps?q=${trip.lastLocation.lat},${trip.lastLocation.lng}"
+                target="_blank" rel="noopener" style="color:#D4AF37;">Open in Google Maps</a>`
       : 'Location not available yet.';
 
     return `<!DOCTYPE html>
@@ -63,7 +75,7 @@ export class SharingController {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="refresh" content="15">
-  <title>BlackLabel — Trip ${trip.referenceCode}</title>
+  <title>BlackLabel — Trip ${esc(trip.referenceCode)}</title>
   <style>
     body { background:#0B0B0B; color:#F5F5F5; font-family: Arial, sans-serif; padding:24px; max-width:480px; margin:0 auto; }
     h1 { color:#D4AF37; font-size:20px; letter-spacing:2px; }
@@ -77,19 +89,19 @@ export class SharingController {
   <h1>BLACKLABEL CAR SERVICES</h1>
   <div class="card">
     <div class="label">Status</div>
-    <div class="value status">${statusLabels[trip.status] ?? trip.status}</div>
+    <div class="value status">${esc(statusLabels[trip.status] ?? trip.status)}</div>
 
     <div class="label">Pickup</div>
-    <div class="value">${trip.pickupAddress}</div>
+    <div class="value">${esc(trip.pickupAddress)}</div>
 
-    ${trip.destinationAddress ? `<div class="label">Destination</div><div class="value">${trip.destinationAddress}</div>` : ''}
+    ${trip.destinationAddress ? `<div class="label">Destination</div><div class="value">${esc(trip.destinationAddress)}</div>` : ''}
 
-    ${trip.chauffeurFirstName ? `<div class="label">Chauffeur</div><div class="value">${trip.chauffeurFirstName}</div>` : ''}
+    ${trip.chauffeurFirstName ? `<div class="label">Chauffeur</div><div class="value">${esc(trip.chauffeurFirstName)}</div>` : ''}
 
     <div class="label">Live tracking</div>
     <div class="value">${locationLine}</div>
   </div>
-  <p style="color:#666;font-size:11px;margin-top:16px;">This page refreshes automatically. Reference: ${trip.referenceCode}</p>
+  <p style="color:#666;font-size:11px;margin-top:16px;">This page refreshes automatically. Reference: ${esc(trip.referenceCode)}</p>
 </body>
 </html>`;
   }
@@ -98,6 +110,6 @@ export class SharingController {
     return `<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><title>BlackLabel</title>
 <style>body{background:#0B0B0B;color:#F5F5F5;font-family:Arial,sans-serif;padding:40px;text-align:center;}</style>
-</head><body><h2>Link unavailable</h2><p>${message}</p></body></html>`;
+</head><body><h2>Link unavailable</h2><p>${esc(message)}</p></body></html>`;
   }
 }
