@@ -13,7 +13,7 @@
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="VOTRE_CLE_API" />
+            android:value="AIzaSyCeJhWhORk-w05sYK8Fs2qJMyENpsWflxM" />
 
         <activity
             android:name=".MainActivity"
